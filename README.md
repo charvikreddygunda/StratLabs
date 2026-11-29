@@ -98,4 +98,8 @@ It also handles bad input without crashing. For example:
 
 ## Demo
 
-Video walkthrough: [link coming soon]
+Video walkthrough: https://www.youtube.com/watch?v=ljqirb867Xc
+
+
+
+

@@ -13,8 +13,8 @@ I wanted something where you could pick a company you've heard of, run a strateg
 You pick a company, a date range, and how much pretend money to start with. Then the app:
 
 1. Downloads the stock's daily prices from Yahoo Finance.
-2. Works out two moving averages: the average price over the last 20 days and over the last 50 days.
-3. Buys when the 20-day average goes above the 50-day one (prices have been going up), and sells when it drops back below (prices have been going down).
+2. Works out two moving averages: by default the average price over the last 20 days and over the last 50 days. You can change both with the sliders in the sidebar.
+3. Buys when the short-term average goes above the long-term one (prices have been going up), and sells when it drops back below (prices have been going down).
 4. Replays the whole date range day by day with your pretend money. It trades the day *after* a signal, since in real life you only see the closing price once the market's already closed. It also only buys whole shares.
 5. Does the same thing for "buy and hold" (buy on day one, never sell) so you have something to compare against.
 6. Shows where your money ended up, a few risk numbers, and two charts, with short explanations for anyone new to investing.
@@ -61,7 +61,7 @@ You'll need Python 3.11 or newer and an internet connection.
 
 ## Example
 
-I ran it with Apple, from 2024-11-29 to 2026-11-29, starting with $10,000.
+I ran it with Apple, from 2024-11-29 to 2026-11-29, starting with $10,000, using the default 20-day and 50-day averages.
 To get the same results, set those exact dates in the sidebar. The default dates
 move with today's date, so the numbers change if you leave them as they are.
 
@@ -75,9 +75,11 @@ It also handles bad input without crashing. For example:
 - A fake ticker like `ZZZZZ` shows "No data found for ZZZZZ..."
 - $100 of starting cash for Apple says you need at least one share's price
 - A date range that's only a week long asks you to pick a longer range
+- Setting the short-term slider higher than the long-term one says the short-term average needs fewer days
 
 ## Roadmap
 
+**Done**
 - [x] Download historical stock prices with yfinance
 - [x] Calculate 20-day and 50-day moving averages
 - [x] Turn the moving-average crossovers into buy/sell signals
@@ -86,7 +88,9 @@ It also handles bad input without crashing. For example:
 - [x] Calculate total return, volatility, and max drawdown
 - [x] Build the Streamlit dashboard with charts
 - [x] Add beginner explanations, a company dropdown, and error messages for bad input
-- [ ] Let users pick their own moving-average windows (Schedule feature)
+- [x] Let users pick their own moving-average windows (Schedule feature)
+
+**Next (future ideas)**
 - [ ] Add unit tests
 - [ ] Add more strategies like RSI and MACD
 - [ ] Compare multiple stocks at once

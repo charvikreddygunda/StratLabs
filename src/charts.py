@@ -5,8 +5,8 @@ def price_chart(data):
     """Price with both moving averages, plus markers on the days the strategy bought and sold."""
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=data.index, y=data["Close"], name="Daily price", line=dict(color="gray")))
-    fig.add_trace(go.Scatter(x=data.index, y=data["Short_MA"], name="20-day average"))
-    fig.add_trace(go.Scatter(x=data.index, y=data["Long_MA"], name="50-day average"))
+    fig.add_trace(go.Scatter(x=data.index, y=data["Short_MA"], name="Short-term average"))
+    fig.add_trace(go.Scatter(x=data.index, y=data["Long_MA"], name="Long-term average"))
 
     # The backtester trades the day AFTER the averages cross (to avoid look-ahead bias),
     # so the buy and sell markers go on that next day too. That way the chart matches the real trades.

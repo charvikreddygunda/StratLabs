@@ -8,10 +8,10 @@ from data import POPULAR_COMPANIES, get_company_name, get_stock_data
 from metrics import annual_volatility, max_drawdown, total_return
 from strategy import calculate_moving_averages, generate_signals
 
-# Keeping these fixed for the MVP. Letting users pick their own windows
-# is on my Schedule list for later.
-SHORT_WINDOW = 20
-LONG_WINDOW = 50
+# 20 and 50 days are the classic crossover settings, so they're the starting values.
+# Users can change them in the sidebar to see how the rule behaves.
+DEFAULT_SHORT_WINDOW = 20
+DEFAULT_LONG_WINDOW = 50
 
 # Beginners won't know these terms, so each number gets a plain-English hover explanation.
 RETURN_HELP = "How much your money grew or shrank overall. $10,000 becoming $12,000 is a +20% return."
@@ -35,7 +35,7 @@ st.write("See what would have happened if you had followed a simple trading rule
 with st.expander("New to investing? Start here"):
     st.markdown("""
 **How the rule works**
-1. We look at two averages of the stock's price: the last **20 days** (short-term) and the last **50 days** (long-term).
+1. We look at two averages of the stock's price: a **short-term** one (the last 20 days, by default) and a **long-term** one (the last 50 days). You can change both in the sidebar.
 2. When the short-term average goes **above** the long-term one, prices have been rising, so we **buy**.
 3. When it goes **below**, prices have been falling, so we **sell** and keep our money as cash.
 4. We compare that with **buy and hold**: buying on day one and never selling.
@@ -65,6 +65,14 @@ else:
 start_date = st.sidebar.date_input("Start date", date.today() - timedelta(days=730))
 end_date = st.sidebar.date_input("End date", date.today())
 starting_cash = st.sidebar.number_input("Starting cash ($)", min_value=100, value=10000, step=1000)
+
+st.sidebar.subheader("Strategy settings")
+short_window = st.sidebar.slider(
+    "Short-term average (days)", min_value=5, max_value=50, value=DEFAULT_SHORT_WINDOW,
+    help="Fewer days reacts faster to price changes, but trades more often.")
+long_window = st.sidebar.slider(
+    "Long-term average (days)", min_value=20, max_value=200, value=DEFAULT_LONG_WINDOW,
+    help="More days shows the bigger trend, but reacts more slowly.")
 run_clicked = st.sidebar.button("Run backtest", type="primary")
 
 if run_clicked:
@@ -75,6 +83,12 @@ if run_clicked:
     # below tries to run on bad input.
     if not ticker:
         st.error("Please enter a stock ticker, like AAPL or MSFT.")
+        st.stop()
+
+    # strategy.py also blocks this, but its error message is written for programmers.
+    # Checking here first lets beginners see a message that makes sense to them.
+    if short_window >= long_window:
+        st.error("The short-term average needs fewer days than the long-term average.")
         st.stop()
 
     try:
@@ -97,13 +111,14 @@ if run_clicked:
         st.error(f"Starting cash must be at least one share's price (${first_price:,.2f}).")
         st.stop()
 
-    # The 50-day average needs 50 days of prices before it exists, so with a shorter
-    # range the rule could never trade and some numbers would come out blank.
-    if len(data) <= LONG_WINDOW:
-        st.warning(f"Pick a longer date range. The rule needs more than {LONG_WINDOW} trading days of prices.")
+    # The long-term average needs that many days of prices before it exists, so with a
+    # shorter range the rule could never trade and some numbers would come out blank.
+    if len(data) <= long_window:
+        st.warning(f"Pick a longer date range. With a {long_window}-day average, "
+                   f"the rule needs more than {long_window} trading days of prices.")
         st.stop()
 
-    data = calculate_moving_averages(data, SHORT_WINDOW, LONG_WINDOW)
+    data = calculate_moving_averages(data, short_window, long_window)
     data = generate_signals(data)
     data = run_backtest(data, starting_cash)
     data = run_buy_and_hold(data, starting_cash)
@@ -113,7 +128,8 @@ if run_clicked:
 
     st.divider()
     st.subheader(f"What happened to your ${starting_cash:,.0f} in {company_name} ({ticker})?")
-    st.write(f"**Following the trend:** ${starting_cash:,.0f} → ${strategy_end:,.0f}")
+    st.write(f"**Following the trend** ({short_window}-day vs. {long_window}-day): "
+             f"${starting_cash:,.0f} → ${strategy_end:,.0f}")
     st.write(f"**Buying and holding:** ${starting_cash:,.0f} → ${hold_end:,.0f}")
 
     # Saying one approach "made more" is misleading if both lost money, so call that out first.
@@ -132,8 +148,9 @@ if run_clicked:
     st.divider()
     st.subheader(f"{company_name} price and trades")
     st.plotly_chart(price_chart(data))
-    st.caption("Gray is the daily price. The two colored lines are the 20-day and 50-day averages. "
-               "A green ▲ is a buy and a red ▼ is a sell. Each one happens right after the two averages cross.")
+    st.caption(f"Gray is the daily price. The two colored lines are the {short_window}-day and "
+               f"{long_window}-day averages. A green ▲ is a buy and a red ▼ is a sell. "
+               "Each one happens right after the two averages cross.")
 
     st.divider()
     st.subheader("Your money over time")
